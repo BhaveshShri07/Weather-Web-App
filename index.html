@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Weather App</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#60a5fa;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#071025 0%, #0b1b2a 100%);
+      color:#e6eef8;
+      padding:24px;
+    }
+
+    .container{
+      width:100%;
+      max-width:780px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      padding:20px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:0.2px;
+    }
+    form{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+
+    input[type="text"]{
+      flex:1;
+      padding:10px 12px;
+      border-radius:10px;
+      border:none;
+      background:var(--glass);
+      color:inherit;
+      outline: none;
+      font-size:15px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+
+    button{
+      padding:10px 14px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      background:linear-gradient(90deg,var(--accent), #3b82f6);
+      color:#07203b;
+      box-shadow: 0 6px 18px rgba(59,130,246,0.14);
+    }
+
+    .card{
+      display:grid;
+      grid-template-columns: 1fr 160px;
+      gap:14px;
+      align-items:center;
+      padding:16px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .main-info{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .location{
+      display:flex;
+      align-items:baseline;
+      gap:8px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .temp{
+      font-size:48px;
+      font-weight:700;
+      line-height:1;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .condition{
+      font-size:16px;
+      color:var(--muted);
+    }
+
+    .extra{
+      display:flex;
+      gap:12px;
+      color:var(--muted);
+      font-size:13px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+
+    .icon-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      text-align:center;
+      padding:8px;
+      border-radius:10px;
+      background: rgba(255,255,255,0.02);
+    }
+    .icon-wrap img{ width:96px; height:96px; }
+
+    .meta {
+      margin-top:8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .notice{
+      margin-top:12px;
+      color:#ffd8a8;
+      font-size:13px;
+    }
+
+    .error{
+      margin-top:12px;
+      color:#ffb4b4;
+      font-size:13px;
+    }
+
+    footer{
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    @media (max-width:640px){
+      .card{ grid-template-columns:1fr; text-align:center; }
+      .icon-wrap img{ width:80px; height:80px; }
+      .temp{ justify-content:center; }
+      .location{ justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 12a6 6 0 1112 0 6 6 0 01-12 0z" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <h1>Weather now — enter a location</h1>
+    </header>
+
+    <form id="searchForm" autocomplete="off">
+      <input id="locationInput" type="text" placeholder="City name or postal code (e.g. London or 10001)" required />
+      <button type="submit">Get weather</button>
+    </form>
+
+    <div id="outputArea" aria-live="polite">
+      <!-- results injected here -->
+      <div class="card" id="placeholderCard">
+        <div class="main-info">
+          <div class="location">No location yet — try "London" or "Mumbai"</div>
+          <div class="temp">— °C</div>
+          <div class="condition">Weather condition will appear here</div>
+          <div class="extra">
+            <div>Feels: —</div>
+            <div>Humidity: —</div>
+            <div>Wind: —</div>
+          </div>
+        </div>
+        <div class="icon-wrap">
+          <img src="https://via.placeholder.com/96?text=🌤️" alt="weather icon">
+          <div class="meta">Local time: —</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="message" class="notice" role="status" aria-live="polite"></div>
+    <div id="error" class="error" role="alert" aria-live="assertive"></div>
+
+    <footer>
+      <div>Built with WeatherAPI</div>
+      <div style="color:var(--muted)">Tip: hide the API key on server for production</div>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      // ======= CONFIG ========
+      // You provided an API key. It's included here for convenience.
+      // For production, move this to a server endpoint so you don't expose the key publicly.
+      const API_KEY = 'd1b1449b0723485ea0d135534251911';
+      const BASE_URL = 'https://api.weatherapi.com/v1/current.json';
+
+      // ======= DOM ========
+      const form = document.getElementById('searchForm');
+      const input = document.getElementById('locationInput');
+      const outputArea = document.getElementById('outputArea');
+      const messageEl = document.getElementById('message');
+      const errorEl = document.getElementById('error');
+
+      // helper: clear messages
+      function clearMessages(){
+        messageEl.textContent = '';
+        errorEl.textContent = '';
+      }
+
+      // helper: create result card
+      function renderWeather(data){
+        const loc = data.location;
+        const cur = data.current;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="main-info">
+            <div class="location">${loc.name}, ${loc.region ? loc.region + ', ' : ''}${loc.country}</div>
+            <div class="temp">${Math.round(cur.temp_c)}°C <small style="font-size:14px;color:var(--muted);font-weight:600">${Math.round(cur.temp_f)}°F</small></div>
+            <div class="condition">${cur.condition.text}</div>
+            <div class="extra">
+              <div>Feels: ${Math.round(cur.feelslike_c)}°C</div>
+              <div>Humidity: ${cur.humidity}%</div>
+              <div>Wind: ${cur.wind_kph} kph ${cur.wind_dir}</div>
+            </div>
+          </div>
+          <div class="icon-wrap">
+            <img src="${cur.condition.icon.startsWith('//') ? 'https:' + cur.condition.icon : cur.condition.icon}" alt="${cur.condition.text}">
+            <div class="meta">Local time: ${loc.localtime}</div>
+          </div>
+        `;
+        outputArea.innerHTML = '';
+        outputArea.appendChild(card);
+      }
+
+      // handle errors nicely
+      function showError(msg){
+        errorEl.textContent = String(msg);
+      }
+
+      // Fetch weather from API
+      async function fetchWeather(query){
+        clearMessages();
+        messageEl.textContent = 'Fetching weather…';
+        try {
+          const url = new URL(BASE_URL);
+          url.searchParams.set('key', API_KEY);
+          url.searchParams.set('q', query);
+          url.searchParams.set('aqi', 'yes');
+
+          const res = await fetch(url.toString());
+          if (!res.ok) {
+            // try to parse JSON error
+            let body;
+            try { body = await res.json(); } catch(e){}
+            const errMsg = (body && body.error && body.error.message) ? body.error.message : `HTTP ${res.status}`;
+            throw new Error(errMsg);
+          }
+          const data = await res.json();
+          renderWeather(data);
+          messageEl.textContent = `Showing weather for ${data.location.name}, ${data.location.country}`;
+        } catch (err) {
+          outputArea.innerHTML = '';
+          // recreate placeholder
+          const ph = document.getElementById('placeholderCard').cloneNode(true);
+          outputArea.appendChild(ph);
+          showError(err.message || 'Unknown error');
+        } finally {
+          // keep message for a short time
+          setTimeout(()=> { if (messageEl.textContent.startsWith('Fetching')) messageEl.textContent = ''; }, 1500);
+        }
+      }
+
+      // Form submit handler
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const q = input.value.trim();
+        if (!q) {
+          showError('Please enter a location.');
+          return;
+        }
+        fetchWeather(q);
+      });
+
+      // Bonus: press Enter in input will submit (native). Also suggest recent sample
+      // Pre-fill with a demo location if you like:
+      // input.value = 'London';
+
+      // Optional: try to load user's location name via geolocation (reverse lookup would require server)
+      // So we won't auto-query — wait for user input.
+    })();
+  </script>
+</body>
+</html>
